@@ -12,6 +12,8 @@ namespace contacts;
 [Route("persons")]
 [TypeFilter(typeof(ResponseHeaderActionFilter),
     Arguments = new object[] { "My-Key-From-Controller", "My-Value-From-Controller" }, Order = 2)]
+[TypeFilter(typeof(AsyncResponseHeaderActionFilter),
+    Arguments = new object[] { "My-Key-From-AsyncActionMethod", "My-Value-From-AsyncActionMethod" }, Order = 1)]
 public class HomeController : Controller
 {
     //private fields
@@ -31,8 +33,6 @@ public class HomeController : Controller
     [Route("/")]
     [Route("index")]
     [TypeFilter(typeof(PersonsListActionFilter))]
-    [TypeFilter(typeof(AsyncResponseHeaderActionFilter),
-        Arguments = new object[] { "My-Key-From-AsyncActionMethod", "My-Value-From-AsyncActionMethod" }, Order = 1)]
     [TypeFilter(typeof(ResponseHeaderActionFilter),
         Arguments = new object[] { "My-Key-From-ActionMethod", "My-Value-From-ActionMethod" }, Order = 1)]
     public async Task<IActionResult> Index(string searchBy, string? searchString,
