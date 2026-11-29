@@ -29,8 +29,7 @@ public class HomeController : Controller
         _countriesService = countriesService;
         _logger = logger;
     }
-
-    Further use of filters in the following sections
+    
     [Route("/")]
     [Route("index")]
     [TypeFilter(typeof(PersonsListActionFilter))]
