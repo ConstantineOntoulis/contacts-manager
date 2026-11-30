@@ -29,7 +29,7 @@ public class HomeController : Controller
         _countriesService = countriesService;
         _logger = logger;
     }
-    
+
     [Route("/")]
     [Route("index")]
     [TypeFilter(typeof(PersonsListActionFilter))]
@@ -89,9 +89,13 @@ public class HomeController : Controller
 
     [Route("add")]
     [HttpPost]
-    public async Task<IActionResult> Create(PersonAddRequest personAddRequest)
+    [ValidateAntiForgeryToken]
+    [TypeFilter(typeof(PersonCreateAndEditPostActionFilter))]
+    public async Task<IActionResult> Create(PersonAddRequest personRequest)
     {
-        if (!ModelState.IsValid)
+        //ModelState validation now happens through the ActionFilter:
+
+        /*if (!ModelState.IsValid)
         {
             List<CountryResponse> countries = await _countriesService.GetAllCountries();
 
@@ -108,11 +112,11 @@ public class HomeController : Controller
                 .Select(e => e.ErrorMessage)
                 .ToList();
 
-            return View("CreatePerson", personAddRequest);
-        }
+            return View("CreatePerson", personRequest);
+        } */
 
         //call the service method
-        PersonResponse personResponse = await _personsService.AddPerson(personAddRequest);
+        await _personsService.AddPerson(personRequest);
 
         //navigate to Index() action method (it makes another get request to "persons/index"
         return RedirectToAction("Index", "Home");
@@ -146,34 +150,28 @@ public class HomeController : Controller
 
     [HttpPost]
     [Route("edit/{personID}")]
-    public async Task<IActionResult> Edit(PersonUpdateRequest personUpdateRequest)
+    [ValidateAntiForgeryToken]
+    [TypeFilter(typeof(PersonCreateAndEditPostActionFilter))]
+    public async Task<IActionResult> Edit(
+        [FromRoute] Guid personID,
+        PersonUpdateRequest personRequest)
     {
-        PersonResponse? personResponse = await _personsService.GetPersonByPersonID(personUpdateRequest.PersonID);
+        if (personID != personRequest.PersonID)
+        {
+            return BadRequest("Person ID mismatch.");
+        }
+
+        PersonResponse? personResponse =
+            await _personsService.GetPersonByPersonID(personRequest.PersonID);
 
         if (personResponse == null)
         {
             return RedirectToAction("Index");
         }
 
-        if (ModelState.IsValid)
-        {
-            PersonResponse updatedPerson = await _personsService.UpdatePerson(personUpdateRequest);
-            return RedirectToAction("Index");
-        }
-        else
-        {
-            List<CountryResponse> countries = await _countriesService.GetAllCountries();
+        await _personsService.UpdatePerson(personRequest);
 
-            ViewBag.Countries = countries.Select(temp => new SelectListItem()
-            {
-                Text = temp.CountryName,
-                Value = temp.CountryID.ToString()
-            }).ToList();
-
-            ViewBag.Errors = ModelState.Values.SelectMany(x => x.Errors).Select(e => e.ErrorMessage).ToList();
-
-            return View("EditPerson", personUpdateRequest);
-        }
+        return RedirectToAction("Index");
     }
 
     [HttpGet]
