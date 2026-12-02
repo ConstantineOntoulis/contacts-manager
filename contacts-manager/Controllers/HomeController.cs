@@ -1,5 +1,7 @@
 using contacts.Filters.ActionFilters;
+using contacts.Filters.AuthorizationFilters;
 using contacts.Filters.ResourceFilters;
+using contacts.Filters.ResultFilters;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Rotativa.AspNetCore;
@@ -127,6 +129,7 @@ public class HomeController : Controller
 
     [HttpGet]
     [Route("edit/{personID}")] //Eg: /persons/edit/1
+    [TypeFilter(typeof(TokenResultFilter))]
     public async Task<IActionResult> EditPerson(Guid personID)
     {
         PersonResponse? personResponse = await _personsService.GetPersonByPersonID(personID);
@@ -155,6 +158,7 @@ public class HomeController : Controller
     [Route("edit/{personID}")]
     [ValidateAntiForgeryToken]
     [TypeFilter(typeof(PersonCreateAndEditPostActionFilter))]
+    [TypeFilter(typeof(TokenAuthorizationFilter))]
     public async Task<IActionResult> Edit(
         [FromRoute] Guid personID,
         PersonUpdateRequest personRequest)
