@@ -1,4 +1,5 @@
 using contacts.Filters.ActionFilters;
+using contacts.Filters.ResourceFilters;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Rotativa.AspNetCore;
@@ -92,6 +93,7 @@ public class HomeController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [TypeFilter(typeof(PersonCreateAndEditPostActionFilter))]
+    [TypeFilter(typeof(FeatureDisabledResourceFilter), Arguments = new object[] { false })]
     public async Task<IActionResult> Create(PersonAddRequest personRequest)
     {
         //ModelState validation now happens through the ActionFilter:
