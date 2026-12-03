@@ -44,6 +44,8 @@ public class HomeController : Controller
     
     [ResponseHeaderActionFilter("My-Key-From-ActionMethod", "My-Value-From-ActionMethod")]
     
+    [FactoryResponseHeaderActionFilter("X-App", "ContactsManager", 1)]
+
     [TypeFilter(typeof(PersonsListActionFilter))]
     [SkipFilter]
     public async Task<IActionResult> Index(string searchBy, string? searchString,
