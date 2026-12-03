@@ -1,5 +1,6 @@
 using contacts.Filters.ActionFilters;
 using contacts.Filters.AuthorizationFilters;
+using contacts.Filters.ExceptionFilters;
 using contacts.Filters.ResourceFilters;
 using contacts.Filters.ResultFilters;
 using Microsoft.AspNetCore.Mvc;
@@ -17,6 +18,7 @@ namespace contacts;
     Arguments = new object[] { "My-Key-From-Controller", "My-Value-From-Controller" }, Order = 2)]
 [TypeFilter(typeof(AsyncResponseHeaderActionFilter),
     Arguments = new object[] { "My-Key-From-AsyncActionMethod", "My-Value-From-AsyncActionMethod" }, Order = 1)]
+[TypeFilter(typeof(HandleExceptionFilter))]
 public class HomeController : Controller
 {
     //private fields
