@@ -15,12 +15,12 @@ public class ResponseHeaderActionFilter : ActionFilterAttribute
         _value = value;
     }
 
-    public void OnActionExecuting(ActionExecutingContext context)
+    public override void OnActionExecuting(ActionExecutingContext context)
     {
 
     }
 
-    public void OnActionExecuted(ActionExecutedContext context)
+    public override void OnActionExecuted(ActionExecutedContext context)
     {
         context.HttpContext.Response.Headers[_key] = _value;
     }
