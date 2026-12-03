@@ -1,3 +1,4 @@
+using contacts.Filters;
 using contacts.Filters.ActionFilters;
 using contacts.Filters.AuthorizationFilters;
 using contacts.Filters.ExceptionFilters;
@@ -41,6 +42,7 @@ public class HomeController : Controller
     [TypeFilter(typeof(ResponseHeaderActionFilter),
         Arguments = new object[] { "My-Key-From-ActionMethod", "My-Value-From-ActionMethod" }, Order = 1)]
     [TypeFilter(typeof(PersonsListActionFilter))]
+    [SkipFilter]
     public async Task<IActionResult> Index(string searchBy, string? searchString,
         string sortBy = nameof(PersonResponse.PersonName), SortOrderOptions sortOrder = SortOrderOptions.ASC)
     {
