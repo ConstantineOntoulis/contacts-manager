@@ -4,12 +4,30 @@
     ViewBag.Title = "Edit Person";
 }
 
-<a asp-controller="Home" asp-action="Index" class="link-hover">Back to Persons List</a>
-<h2>Edit Person</h2>
+<!-- Breadcrumb starts -->
+<div class="flex">
+    <div class="flex-1">
+        <div class="text-grey">
+            <span>Contacts</span>
+            <i class="fa-solid fa-caret-right"></i>
+            <span class="text-grey">Persons</span>
+            <i class="fa-solid fa-caret-right"></i>
+            <span class="text-grey">Edit</span>
+        </div>
+    </div>
+</div>
+<!-- Breadcrumb ends -->
 
-<div class="center-box">
+<div class="form-container">
+
+    <a asp-controller="Home" asp-action="Index" class="link-hover">Back to Persons List</a>
+
+    <h2 class="text-large">Edit Person</h2>
+
     <form asp-controller="Home" asp-action="Edit" method="post">
+
         <input type="hidden" asp-for="PersonID"/>
+
         @*PersonName*@
         <div class="form-field flex">
             <div class="w-25">
@@ -41,7 +59,7 @@
             </div>
 
             <div class="flex-1">
-                <input asp-for="DateOfBirth" class="form-input"/>
+                <input type="date" asp-for="DateOfBirth" class="form-input"/>
                 <span asp-validation-for="DateOfBirth" class="text-red"></span>
             </div>
         </div>
@@ -49,18 +67,20 @@
         @*Gender*@
         <div class="form-field flex">
             <div class="w-25">
-                <label class="form-label pt">Gender</label>
+                <label class="form-label">Gender</label>
             </div>
 
             <div class="flex-1">
                 @{
                     string[] genders = (string[])Enum.GetNames(typeof(GenderOptions));
                 }
+
                 @foreach (string gender in genders)
                 {
-                    <input type="radio" asp-for="Gender" value="@gender"/>
+                    <input type="radio" asp-for="Gender" value="@gender" id="@gender"/>
                     <label for="@gender">@gender</label>
                 }
+
                 <span asp-validation-for="Gender" class="text-red"></span>
             </div>
         </div>
@@ -110,8 +130,9 @@
 
             <div class="flex-1">
                 <button class="button button-green-back">Update</button>
+
                 <div asp-validation-summary="All" class="text-red"></div>
-                
+
                 @if (ViewBag.Errors != null)
                 {
                     <div class="text-red ml">
@@ -129,10 +150,17 @@
     </form>
 </div>
 
-@section scripts{
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" asp-fallback-test="window.jQuery" asp-fallback-src="~/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.22.1/jquery.validate.min.js" asp-fallback-test="window.jQuery.validator" asp-fallback-src="~/jquery.validate.min.js"></script>
-    <script
-        src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js" asp-fallback-test="window.jQuery.validator.unobtrusive" asp-fallback-src="~/jquery.validate.unobtrusive.min.js"></script>
-}
+@section scripts
+{
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+            asp-fallback-test="window.jQuery"
+            asp-fallback-src="~/jquery.min.js"></script>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.22.1/jquery.validate.min.js"
+            asp-fallback-test="window.jQuery.validator"
+            asp-fallback-src="~/jquery.validate.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"
+            asp-fallback-test="window.jQuery.validator.unobtrusive"
+            asp-fallback-src="~/jquery.validate.unobtrusive.min.js"></script>
+}
