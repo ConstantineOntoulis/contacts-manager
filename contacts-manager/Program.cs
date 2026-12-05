@@ -1,5 +1,6 @@
 using System.Globalization;
 using contacts.Filters.ActionFilters;
+using contacts.StartupExtensions;
 using Entities;
 using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.AspNetCore.Mvc;
@@ -21,6 +22,8 @@ builder.Host.UseSerilog((HostBuilderContext context, IServiceProvider services, 
         .ReadFrom.Services(services); //read out current app's services and make them available to Serilog
 });
 
+builder.Services.ConfigureServices(builder.Configuration); //invoke custom extension method
+
 /* Built-in Logging:
 builder.Host.ConfigureLogging(loggingProvider =>
 {
@@ -31,40 +34,10 @@ builder.Host.ConfigureLogging(loggingProvider =>
 });
 */
 
-ExcelPackage.License.SetNonCommercialPersonal("Tino");
-
-var culture = new CultureInfo("en-GB");
-
-builder.Services.AddControllersWithViews(options =>
-{
-    options.Filters.Add(new TypeFilterAttribute(typeof(ResponseHeaderActionFilter))
-    {
-        Arguments = new object[]
-        {
-            "My-Key-From-Global",
-            "My-Value-From-Global"
-        }
-    });
-});
-
-//add services into IoC container
-builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
-builder.Services.AddScoped<IPersonsRepository, PersonsRepository>();
-builder.Services.AddScoped<ICountriesService, CountriesService>();
-builder.Services.AddScoped<IPersonsService, PersonsService>();
-
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Data Source=(localdb)\\MSSQLLocalDB;Initial Catalog=ContactsDb;Integrated Security=True;Encrypt=False
 // Linux Connection String:
 // Server=127.0.0.1,1433;Database=ContactsManagerDb;User Id=sa;Password=ChooseAReallyStrongPassword123!;Encrypt=True;TrustServerCertificate=True;
-
-builder.Services.AddHttpLogging(options =>
-{
-    options.LoggingFields = HttpLoggingFields.RequestProperties | HttpLoggingFields.ResponsePropertiesAndHeaders;
-});
 
 var app = builder.Build();
 
