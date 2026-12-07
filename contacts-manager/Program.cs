@@ -1,5 +1,6 @@
 using System.Globalization;
 using contacts.Filters.ActionFilters;
+using contacts.Middleware;
 using contacts.StartupExtensions;
 using Entities;
 using Microsoft.AspNetCore.HttpLogging;
@@ -41,12 +42,16 @@ builder.Host.ConfigureLogging(loggingProvider =>
 
 var app = builder.Build();
 
-app.UseSerilogRequestLogging();
-
 if (builder.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
 }
+else
+{
+    app.UseExceptionHandlingMiddleware();
+}
+
+app.UseSerilogRequestLogging();
 
 app.UseHttpLogging();
 
