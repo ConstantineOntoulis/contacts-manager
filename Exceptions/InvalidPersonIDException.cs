@@ -16,9 +16,4 @@ public class InvalidPersonIDException : ArgumentException
     {
         
     }
-
-    public InvalidPersonIDException()
-    {
-        
-    }
 }
