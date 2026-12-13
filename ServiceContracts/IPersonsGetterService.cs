@@ -6,15 +6,8 @@ namespace ServiceContracts;
 /// <summary>
 /// Represents business logic for manipulating Person Entity
 /// </summary>
-public interface IPersonsService
+public interface IPersonsGetterService
 {
-    /// <summary>
-    /// Adds a new person into the list of persons
-    /// </summary>
-    /// <param name="personAddRequest">Person to add</param>
-    /// <returns>Returns the same person details,along with newly generated PersonID</returns>
-    Task<PersonResponse> AddPerson(PersonAddRequest personAddRequest);
-
     /// <summary>
     /// Returns all people
     /// </summary>
@@ -35,24 +28,6 @@ public interface IPersonsService
     /// <param name="searchString">Search string to search</param>
     /// <returns>Returns all matching persons based on the given search field and search string</returns>
     Task<List<PersonResponse>> GetFilteredPersons(string searchBy, string? searchString);
-
-    /// <summary>
-    /// Returns sorted list of people
-    /// </summary>
-    /// <param name="allPeople">Represents list of people to sort</param>
-    /// <param name="sortBy">Name of the property (key), based on which the people should be sorted</param>
-    /// <param name="sortOrder">ASC or DESC</param>
-    /// <returns>Returns sorted people as PersonResponse list</returns>
-    Task<List<PersonResponse>> GetSortedPeople(List<PersonResponse> allPeople, string sortBy, SortOrderOptions sortOrder);
-    
-    Task<PersonResponse> UpdatePerson(PersonUpdateRequest? personUpdateRequest);
-
-    /// <summary>
-    /// Deletes a person based on the given person id
-    /// </summary>
-    /// <param name="personID">PersonID to delete</param>
-    /// <returns>Returns true, if the deletion is successful; otherwise false</returns>
-    Task<bool> DeletePerson(Guid? personID);
 
     /// <summary>
     /// Returns persons as CSV
