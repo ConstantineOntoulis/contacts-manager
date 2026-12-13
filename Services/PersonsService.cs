@@ -17,7 +17,7 @@ using Services.Helpers;
 
 namespace Services;
 
-public class PersonsService : IPersonsGetterService
+public class PersonsService : IPersonsService
 {
     //Private field
     private readonly IPersonsRepository _personsRepository;
