@@ -5,6 +5,12 @@ using ServiceContracts.DTO.PersonDTO;
 using Xunit;
 using contacts;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Logging;
+using contacts.Filters.ActionFilters;
 using ServiceContracts.Enums;
 using FluentAssertions;
 using ServiceContracts;
@@ -18,6 +24,11 @@ public class PeopleControllerTest
 
     private readonly Mock<ICountriesService> _mockCountriesService;
     private readonly Mock<IPersonsGetterService> _mockPersonService;
+    private readonly Mock<IPersonsAdderService> _mockPersonAdderService;
+    private readonly Mock<IPersonsSorterService> _mockPersonSorterService;
+    private readonly Mock<IPersonsUpdaterService> _mockPersonUpdaterService;
+    private readonly Mock<IPersonsDeleterService> _mockPersonDeleterService;
+    private readonly Mock<ILogger<HomeController>> _loggerMock;
 
     private readonly Fixture _fixture;
 
@@ -26,6 +37,11 @@ public class PeopleControllerTest
         _fixture = new Fixture();
         _mockCountriesService = new Mock<ICountriesService>();
         _mockPersonService = new Mock<IPersonsGetterService>();
+        _mockPersonAdderService = new Mock<IPersonsAdderService>();
+        _mockPersonSorterService = new Mock<IPersonsSorterService>();
+        _mockPersonUpdaterService = new Mock<IPersonsUpdaterService>();
+        _mockPersonDeleterService = new Mock<IPersonsDeleterService>();
+        _loggerMock = new Mock<ILogger<HomeController>>();
         _countriesService = _mockCountriesService.Object;
         _personGetterService = _mockPersonService.Object;
     }
@@ -39,13 +55,15 @@ public class PeopleControllerTest
         List<PersonResponse> responseList = _fixture.Create<List<PersonResponse>>();
 
         HomeController personDetailsController =
-            new HomeController(_personGetterService, _countriesService);
+            new HomeController(_personGetterService, _mockPersonAdderService.Object,
+                _mockPersonSorterService.Object, _mockPersonUpdaterService.Object,
+                _mockPersonDeleterService.Object, _countriesService, _loggerMock.Object);
 
         _mockPersonService
             .Setup(temp => temp.GetFilteredPersons(It.IsAny<string>(), It.IsAny<string>()))
             .ReturnsAsync(responseList);
 
-        _mockPersonService
+        _mockPersonSorterService
             .Setup(temp => temp.GetSortedPeople(It.IsAny<List<PersonResponse>>(), It.IsAny<string>(),
                 It.IsAny<SortOrderOptions>()))
             .ReturnsAsync(responseList);
@@ -77,13 +95,15 @@ public class PeopleControllerTest
         List<CountryResponse> countries = _fixture.Create<List<CountryResponse>>();
 
         HomeController personDetailsController =
-            new HomeController(_personGetterService, _countriesService);
+            new HomeController(_personGetterService, _mockPersonAdderService.Object,
+                _mockPersonSorterService.Object, _mockPersonUpdaterService.Object,
+                _mockPersonDeleterService.Object, _countriesService, _loggerMock.Object);
 
         _mockCountriesService
             .Setup(temp => temp.GetAllCountries())
             .ReturnsAsync(countries);
 
-        _mockPersonService
+        _mockPersonAdderService
             .Setup(temp => temp.AddPerson(It.IsAny<PersonAddRequest>()))
             .ReturnsAsync(personResponse);
         
@@ -93,7 +113,7 @@ public class PeopleControllerTest
             "PersonName", "Person Name cannot be empty");
 
         //personRequest needs to be supplied as an argument to this method
-        IActionResult result = await personDetailsController.Create(personRequest);
+        IActionResult result = await ExecuteCreateFilterAsync(personDetailsController, personRequest);
         
         //Assert
         ViewResult viewResult = Assert.IsType<ViewResult>(result);
@@ -111,17 +131,21 @@ public class PeopleControllerTest
         List<CountryResponse> countries = _fixture.Create<List<CountryResponse>>();
 
         HomeController personDetailsController =
-            new HomeController(_personGetterService, _countriesService);
+            new HomeController(_personGetterService, _mockPersonAdderService.Object,
+                _mockPersonSorterService.Object, _mockPersonUpdaterService.Object,
+                _mockPersonDeleterService.Object, _countriesService, _loggerMock.Object);
 
         _mockCountriesService
             .Setup(temp => temp.GetAllCountries())
             .ReturnsAsync(countries);
 
-        _mockPersonService
+        _mockPersonAdderService
             .Setup(temp => temp.AddPerson(It.IsAny<PersonAddRequest>()))
             .ReturnsAsync(personResponse);
 
-        HomeController personController = new HomeController(_personGetterService, _countriesService);
+        HomeController personController = new HomeController(_personGetterService, _mockPersonAdderService.Object,
+                _mockPersonSorterService.Object, _mockPersonUpdaterService.Object,
+                _mockPersonDeleterService.Object, _countriesService, _loggerMock.Object);
 
         //Act
         //personRequest needs to be supplied as an argument to this method
@@ -148,17 +172,42 @@ public class PeopleControllerTest
             .ReturnsAsync(countries);
         
         HomeController controller =
-            new HomeController(_personGetterService, _countriesService);
+            new HomeController(_personGetterService, _mockPersonAdderService.Object,
+                _mockPersonSorterService.Object, _mockPersonUpdaterService.Object,
+                _mockPersonDeleterService.Object, _countriesService, _loggerMock.Object);
 
         controller.ModelState.AddModelError(
             "PersonName", "Person Name cannot be empty");
 
         // Act
-        await controller.Create(personRequest);
+        await ExecuteCreateFilterAsync(controller, personRequest);
 
         // Assert
-        _mockPersonService.Verify(
+        _mockPersonAdderService.Verify(
             temp => temp.AddPerson(It.IsAny<PersonAddRequest>()),
             Times.Never);
+    }
+    
+    private async Task<IActionResult> ExecuteCreateFilterAsync(HomeController controller, PersonAddRequest personRequest)
+    {
+        var actionContext = new ActionContext(new DefaultHttpContext(), new RouteData(),
+            new ControllerActionDescriptor(), controller.ModelState);
+
+        controller.ControllerContext = new ControllerContext(actionContext);
+
+        var filter = new PersonCreateAndEditPostActionFilter(_countriesService);
+        var filters = new List<IFilterMetadata> { filter };
+        var arguments = new Dictionary<string, object?> { ["personRequest"] = personRequest };
+        var executingContext = new ActionExecutingContext(actionContext, filters, arguments, controller);
+        IActionResult? actionResult = null;
+
+        await filter.OnActionExecutionAsync(executingContext, async () =>
+        {
+            actionResult = await controller.Create(personRequest);
+            return new ActionExecutedContext(actionContext, filters, controller) { Result = actionResult };
+        });
+
+        return executingContext.Result ?? actionResult
+            ?? throw new InvalidOperationException("Neither the filter nor the action returned a result.");
     }
 }
