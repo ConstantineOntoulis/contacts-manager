@@ -36,7 +36,7 @@ public static class ConfigureServicesExtension
         services.AddScoped<ICountriesRepository, CountriesRepository>();
         services.AddScoped<IPersonsRepository, PersonsRepository>();
         services.AddScoped<ICountriesService, CountriesService>();
-        services.AddScoped<IPersonsService, PersonsService>();
+        services.AddScoped<IPersonsGetterService, PersonsGetterService>();
 
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(

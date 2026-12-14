@@ -13,11 +13,11 @@ namespace Tests;
 
 public class PeopleControllerTest
 {
-    private readonly IPersonsService _personService;
+    private readonly IPersonsGetterService _personGetterService;
     private readonly ICountriesService _countriesService;
 
     private readonly Mock<ICountriesService> _mockCountriesService;
-    private readonly Mock<IPersonsService> _mockPersonService;
+    private readonly Mock<IPersonsGetterService> _mockPersonService;
 
     private readonly Fixture _fixture;
 
@@ -25,9 +25,9 @@ public class PeopleControllerTest
     {
         _fixture = new Fixture();
         _mockCountriesService = new Mock<ICountriesService>();
-        _mockPersonService = new Mock<IPersonsService>();
+        _mockPersonService = new Mock<IPersonsGetterService>();
         _countriesService = _mockCountriesService.Object;
-        _personService = _mockPersonService.Object;
+        _personGetterService = _mockPersonService.Object;
     }
 
     #region Index
@@ -39,7 +39,7 @@ public class PeopleControllerTest
         List<PersonResponse> responseList = _fixture.Create<List<PersonResponse>>();
 
         HomeController personDetailsController =
-            new HomeController(_personService, _countriesService);
+            new HomeController(_personGetterService, _countriesService);
 
         _mockPersonService
             .Setup(temp => temp.GetFilteredPersons(It.IsAny<string>(), It.IsAny<string>()))
@@ -77,7 +77,7 @@ public class PeopleControllerTest
         List<CountryResponse> countries = _fixture.Create<List<CountryResponse>>();
 
         HomeController personDetailsController =
-            new HomeController(_personService, _countriesService);
+            new HomeController(_personGetterService, _countriesService);
 
         _mockCountriesService
             .Setup(temp => temp.GetAllCountries())
@@ -111,7 +111,7 @@ public class PeopleControllerTest
         List<CountryResponse> countries = _fixture.Create<List<CountryResponse>>();
 
         HomeController personDetailsController =
-            new HomeController(_personService, _countriesService);
+            new HomeController(_personGetterService, _countriesService);
 
         _mockCountriesService
             .Setup(temp => temp.GetAllCountries())
@@ -121,7 +121,7 @@ public class PeopleControllerTest
             .Setup(temp => temp.AddPerson(It.IsAny<PersonAddRequest>()))
             .ReturnsAsync(personResponse);
 
-        HomeController personController = new HomeController(_personService, _countriesService);
+        HomeController personController = new HomeController(_personGetterService, _countriesService);
 
         //Act
         //personRequest needs to be supplied as an argument to this method
@@ -148,7 +148,7 @@ public class PeopleControllerTest
             .ReturnsAsync(countries);
         
         HomeController controller =
-            new HomeController(_personService, _countriesService);
+            new HomeController(_personGetterService, _countriesService);
 
         controller.ModelState.AddModelError(
             "PersonName", "Person Name cannot be empty");

@@ -23,15 +23,15 @@ namespace contacts;
 public class HomeController : Controller
 {
     //private fields
-    private readonly IPersonsService _personsService;
+    private readonly IPersonsGetterService _personsGetterService;
     private readonly ICountriesService _countriesService;
     private readonly ILogger<HomeController> _logger;
 
     //constructor
-    public HomeController(IPersonsService personsService, ICountriesService countriesService,
+    public HomeController(IPersonsGetterService personsGetterService, ICountriesService countriesService,
         ILogger<HomeController> logger)
     {
-        _personsService = personsService;
+        _personsGetterService = personsGetterService;
         _countriesService = countriesService;
         _logger = logger;
     }
@@ -66,12 +66,12 @@ public class HomeController : Controller
             { nameof(PersonResponse.Address), "Address" }
         };
 
-        List<PersonResponse> persons = await _personsService.GetFilteredPersons(searchBy, searchString);
+        List<PersonResponse> persons = await _personsGetterService.GetFilteredPersons(searchBy, searchString);
         ViewBag.CurrentSearchBy = searchBy;
         ViewBag.CurrentSearchString = searchString;
 
         //Sort
-        List<PersonResponse> sortedPeople = await _personsService.GetSortedPeople(persons, sortBy, sortOrder);
+        List<PersonResponse> sortedPeople = await _personsGetterService.GetSortedPeople(persons, sortBy, sortOrder);
         ViewBag.CurrentSortBy = sortBy;
         ViewBag.CurrentSortOrder = sortOrder.ToString();
 
@@ -130,7 +130,7 @@ public class HomeController : Controller
         } */
 
         //call the service method
-        await _personsService.AddPerson(personRequest);
+        await _personsGetterService.AddPerson(personRequest);
 
         //navigate to Index() action method (it makes another get request to "persons/index"
         return RedirectToAction("Index", "Home");
@@ -141,7 +141,7 @@ public class HomeController : Controller
     [TypeFilter(typeof(TokenResultFilter))]
     public async Task<IActionResult> EditPerson(Guid personID)
     {
-        PersonResponse? personResponse = await _personsService.GetPersonByPersonID(personID);
+        PersonResponse? personResponse = await _personsGetterService.GetPersonByPersonID(personID);
 
         if (personResponse == null)
         {
@@ -178,14 +178,14 @@ public class HomeController : Controller
         }
 
         PersonResponse? personResponse =
-            await _personsService.GetPersonByPersonID(personRequest.PersonID);
+            await _personsGetterService.GetPersonByPersonID(personRequest.PersonID);
 
         if (personResponse == null)
         {
             return RedirectToAction("Index");
         }
 
-        await _personsService.UpdatePerson(personRequest);
+        await _personsGetterService.UpdatePerson(personRequest);
 
         return RedirectToAction("Index");
     }
@@ -194,7 +194,7 @@ public class HomeController : Controller
     [Route("delete/{personID}")]
     public async Task<IActionResult> Delete(Guid? personID)
     {
-        PersonResponse? personResponse = await _personsService.GetPersonByPersonID(personID);
+        PersonResponse? personResponse = await _personsGetterService.GetPersonByPersonID(personID);
 
         if (personResponse == null)
         {
@@ -208,14 +208,14 @@ public class HomeController : Controller
     [Route("delete/{personID}")]
     public async Task<IActionResult> Delete(PersonUpdateRequest personUpdateRequest)
     {
-        PersonResponse? personResponse = await _personsService.GetPersonByPersonID(personUpdateRequest.PersonID);
+        PersonResponse? personResponse = await _personsGetterService.GetPersonByPersonID(personUpdateRequest.PersonID);
 
         if (personResponse == null)
         {
             return RedirectToAction("Index");
         }
 
-        await _personsService.DeletePerson(personUpdateRequest.PersonID);
+        await _personsGetterService.DeletePerson(personUpdateRequest.PersonID);
 
         return RedirectToAction("Index");
     }
@@ -224,7 +224,7 @@ public class HomeController : Controller
     public async Task<IActionResult> PersonsPDF()
     {
         //Get list of persons
-        List<PersonResponse> persons = await _personsService.GetAllPersons();
+        List<PersonResponse> persons = await _personsGetterService.GetAllPersons();
 
         //Return view as pdf
         return new ViewAsPdf("PersonsPDF", persons, ViewData)
@@ -243,7 +243,7 @@ public class HomeController : Controller
     [Route("/PersonsCSV")]
     public async Task<IActionResult> PersonsCSV()
     {
-        MemoryStream memoryStream = await _personsService.GetPersonsCSV();
+        MemoryStream memoryStream = await _personsGetterService.GetPersonsCSV();
 
         return File(memoryStream, "application/octet-stream", "persons.csv");
     }
@@ -251,7 +251,7 @@ public class HomeController : Controller
     [Route("/PersonsExcel")]
     public async Task<IActionResult> PersonsExcel()
     {
-        MemoryStream memoryStream = await _personsService.GetPersonsExcel();
+        MemoryStream memoryStream = await _personsGetterService.GetPersonsExcel();
 
         return File(memoryStream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "persons.xlsx");
     }

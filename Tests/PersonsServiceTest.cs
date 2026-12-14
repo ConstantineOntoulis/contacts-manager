@@ -18,7 +18,7 @@ namespace Tests;
 public class PersonsServiceTest
 {
     //private fields
-    private readonly IPersonsService _personsService;
+    private readonly IPersonsGetterService _personsGetterService;
     //private readonly ICountriesService _countriesService;
 
     private readonly Mock<IPersonsRepository> _personsRepositoryMock;
@@ -46,7 +46,7 @@ public class PersonsServiceTest
         //dbContextMock.CreateDbSetMock(temp => temp.Persons, personsInitialData);
 
         //_countriesService = new CountriesService(null);
-        _personsService = new PersonsService(_personsRepository);
+        _personsGetterService = new PersonsGetterService(_personsRepository);
         _testOutputHelper = testOutputHelper;
     }
 
@@ -63,7 +63,7 @@ public class PersonsServiceTest
         Func<Task> action = async () =>
         {
             //Act
-            await _personsService.AddPerson(personAddRequest);
+            await _personsGetterService.AddPerson(personAddRequest);
         };
 
         await action.Should().ThrowAsync<ArgumentNullException>();
@@ -96,7 +96,7 @@ public class PersonsServiceTest
         Func<Task> action = async () =>
         {
             //Act
-            await _personsService.AddPerson(personAddRequest);
+            await _personsGetterService.AddPerson(personAddRequest);
         };
 
         await action.Should().ThrowAsync<ArgumentException>();
@@ -138,7 +138,7 @@ public class PersonsServiceTest
 
         //Act
         //PersonResponse personResponse = await _personsService.AddPerson(personAddRequest);
-        PersonResponse person_response_from_add = await _personsService.AddPerson(personAddRequest);
+        PersonResponse person_response_from_add = await _personsGetterService.AddPerson(personAddRequest);
         person_response_expected.PersonID = person_response_from_add.PersonID;
         //List<PersonResponse> persons_from_GetAllPersons = await _personsService.GetAllPersons();
 
@@ -164,7 +164,7 @@ public class PersonsServiceTest
         Guid? personID = null;
 
         //Act
-        PersonResponse? person_response_from_get = await _personsService.GetPersonByPersonID(personID);
+        PersonResponse? person_response_from_get = await _personsGetterService.GetPersonByPersonID(personID);
 
         //Assert
         //Assert.Null(person_response_from_get);
@@ -193,7 +193,7 @@ public class PersonsServiceTest
         _personsRepositoryMock.Setup(temp => temp.GetPersonByPersonID(It.IsAny<Guid>()))
             .ReturnsAsync(person);
         //Act
-        PersonResponse? person_response_from_get = await _personsService.GetPersonByPersonID(person.PersonID);
+        PersonResponse? person_response_from_get = await _personsGetterService.GetPersonByPersonID(person.PersonID);
 
         //Assert.Equal(person_response_from_add, person_response_from_get);
 
@@ -216,7 +216,7 @@ public class PersonsServiceTest
             .ReturnsAsync(persons);
 
         //Act
-        List<PersonResponse> persons_from_get = await _personsService.GetAllPersons();
+        List<PersonResponse> persons_from_get = await _personsGetterService.GetAllPersons();
 
         //Assert
         persons_from_get.Should().BeEmpty();
@@ -265,7 +265,7 @@ public class PersonsServiceTest
 
         //Act
         List<PersonResponse> persons_list_from_search =
-            await _personsService.GetFilteredPersons(nameof(Person.PersonName), "");
+            await _personsGetterService.GetFilteredPersons(nameof(Person.PersonName), "");
 
         //print person_response_list_from_add
         _testOutputHelper.WriteLine("Actual: ");
@@ -361,7 +361,7 @@ public class PersonsServiceTest
         _personsRepositoryMock.Setup(temp => temp.GetAllPersons())
             .ReturnsAsync(persons);
         //Act
-        List<PersonResponse> searchList = await _personsService.GetFilteredPersons(nameof(Person.PersonName), "");
+        List<PersonResponse> searchList = await _personsGetterService.GetFilteredPersons(nameof(Person.PersonName), "");
 
         //print person_response_list_from_add
         _testOutputHelper.WriteLine("Expected: ");
@@ -425,7 +425,7 @@ public class PersonsServiceTest
         _personsRepositoryMock.Setup(temp => temp.GetAllPersons())
             .ReturnsAsync(persons);
         //Act
-        List<PersonResponse> searchList = await _personsService.GetFilteredPersons(nameof(Person.PersonName), "");
+        List<PersonResponse> searchList = await _personsGetterService.GetFilteredPersons(nameof(Person.PersonName), "");
 
         //print person_response_list_from_add
         _testOutputHelper.WriteLine("Expected: ");
@@ -481,10 +481,10 @@ public class PersonsServiceTest
             _testOutputHelper.WriteLine(person_ResponseList.ToString());
         }
 
-        List<PersonResponse> allPeople = await _personsService.GetAllPersons();
+        List<PersonResponse> allPeople = await _personsGetterService.GetAllPersons();
         
         //Act
-        List<PersonResponse> sortList = await _personsService.GetSortedPeople(allPeople,
+        List<PersonResponse> sortList = await _personsGetterService.GetSortedPeople(allPeople,
             nameof(Person.PersonName), SortOrderOptions.DESC);
 
         //print updatedList
@@ -525,7 +525,7 @@ public class PersonsServiceTest
             await _personsService.UpdatePerson(person_update_request);
         });*/
 
-        Func<Task> action = async () => { await _personsService.UpdatePerson(person_update_request); };
+        Func<Task> action = async () => { await _personsGetterService.UpdatePerson(person_update_request); };
 
         await action.Should().ThrowAsync<ArgumentNullException>();
     }
@@ -548,7 +548,7 @@ public class PersonsServiceTest
         */
 
         //Act
-        Func<Task> action = async () => { await _personsService.UpdatePerson(person_update_request); };
+        Func<Task> action = async () => { await _personsGetterService.UpdatePerson(person_update_request); };
 
         //Assert
         await action.Should().ThrowAsync<ArgumentException>();
@@ -576,7 +576,7 @@ public class PersonsServiceTest
         Func<Task> action = async () =>
         {
             //Assert
-            await _personsService.UpdatePerson(person_update_request);
+            await _personsGetterService.UpdatePerson(person_update_request);
         };
         await action.Should().ThrowAsync<ArgumentException>();
     }
@@ -602,7 +602,7 @@ public class PersonsServiceTest
             .ReturnsAsync(person);
         
         //Act
-        PersonResponse updatedPerson = await _personsService.UpdatePerson(updateRequest);
+        PersonResponse updatedPerson = await _personsGetterService.UpdatePerson(updateRequest);
 
         //Assert
         //Assert.Equal(getByIdResponse, updatedPerson);
@@ -619,7 +619,7 @@ public class PersonsServiceTest
     public async Task DeletePerson_InvalidPersonID()
     {
         //Act
-        bool isDeleted = await _personsService.DeletePerson(Guid.NewGuid());
+        bool isDeleted = await _personsGetterService.DeletePerson(Guid.NewGuid());
 
         //Assert
         //Assert.False(isDeleted);
@@ -647,7 +647,7 @@ public class PersonsServiceTest
             .ReturnsAsync(person);
         
         //Act
-        bool isDeleted = await _personsService.DeletePerson(person_response_from_add.PersonID);
+        bool isDeleted = await _personsGetterService.DeletePerson(person_response_from_add.PersonID);
 
         //Assert
         //Assert.True(isDeleted);
