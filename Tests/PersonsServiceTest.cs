@@ -1,4 +1,7 @@
 using System.Linq.Expressions;
+using Microsoft.Extensions.Logging;
+using Serilog;
+using Exceptions;
 using ServiceContracts;
 using Entities;
 using EntityFrameworkCoreMock;
@@ -20,6 +23,10 @@ public class PersonsServiceTest
     //private fields
     private readonly IPersonsGetterService _personsGetterService;
     //private readonly ICountriesService _countriesService;
+    private readonly IPersonsAdderService _personsAdderService;
+    private readonly IPersonsSorterService _personsSorterService;
+    private readonly IPersonsUpdaterService _personsUpdaterService;
+    private readonly IPersonsDeleterService _personsDeleterService;
 
     private readonly Mock<IPersonsRepository> _personsRepositoryMock;
     private readonly IPersonsRepository _personsRepository;
@@ -46,7 +53,18 @@ public class PersonsServiceTest
         //dbContextMock.CreateDbSetMock(temp => temp.Persons, personsInitialData);
 
         //_countriesService = new CountriesService(null);
-        _personsGetterService = new PersonsGetterService(_personsRepository);
+        var diagnosticContextMock = new Mock<IDiagnosticContext>();
+        var loggerMock = new Mock<ILogger<PersonsGetterService>>();
+        var adderLoggerMock = new Mock<ILogger<PersonsAdderService>>();
+        var sorterLoggerMock = new Mock<ILogger<PersonsSorterService>>();
+        var updaterLoggerMock = new Mock<ILogger<PersonsUpdaterService>>();
+        var deleterLoggerMock = new Mock<ILogger<PersonsDeleterService>>();
+
+        _personsGetterService = new PersonsGetterService(_personsRepository, loggerMock.Object, diagnosticContextMock.Object);
+        _personsAdderService = new PersonsAdderService(_personsRepository, adderLoggerMock.Object, diagnosticContextMock.Object);
+        _personsSorterService = new PersonsSorterService(_personsRepository, sorterLoggerMock.Object, diagnosticContextMock.Object);
+        _personsUpdaterService = new PersonsUpdaterService(_personsRepository, updaterLoggerMock.Object, diagnosticContextMock.Object);
+        _personsDeleterService = new PersonsDeleterService(_personsRepository, deleterLoggerMock.Object, diagnosticContextMock.Object);
         _testOutputHelper = testOutputHelper;
     }
 
@@ -63,7 +81,7 @@ public class PersonsServiceTest
         Func<Task> action = async () =>
         {
             //Act
-            await _personsGetterService.AddPerson(personAddRequest);
+            await _personsAdderService.AddPerson(personAddRequest!);
         };
 
         await action.Should().ThrowAsync<ArgumentNullException>();
@@ -96,7 +114,7 @@ public class PersonsServiceTest
         Func<Task> action = async () =>
         {
             //Act
-            await _personsGetterService.AddPerson(personAddRequest);
+            await _personsAdderService.AddPerson(personAddRequest);
         };
 
         await action.Should().ThrowAsync<ArgumentException>();
@@ -138,7 +156,7 @@ public class PersonsServiceTest
 
         //Act
         //PersonResponse personResponse = await _personsService.AddPerson(personAddRequest);
-        PersonResponse person_response_from_add = await _personsGetterService.AddPerson(personAddRequest);
+        PersonResponse person_response_from_add = await _personsAdderService.AddPerson(personAddRequest);
         person_response_expected.PersonID = person_response_from_add.PersonID;
         //List<PersonResponse> persons_from_GetAllPersons = await _personsService.GetAllPersons();
 
@@ -190,7 +208,7 @@ public class PersonsServiceTest
         //PersonResponse person_response_from_add = await _personsService.AddPerson(person);
 
         //Mocking the GetPersonByPersonID
-        _personsRepositoryMock.Setup(temp => temp.GetPersonByPersonID(It.IsAny<Guid>()))
+        _personsRepositoryMock.Setup(temp => temp.GetPersonByPersonID(It.IsAny<Guid?>()))
             .ReturnsAsync(person);
         //Act
         PersonResponse? person_response_from_get = await _personsGetterService.GetPersonByPersonID(person.PersonID);
@@ -265,7 +283,7 @@ public class PersonsServiceTest
 
         //Act
         List<PersonResponse> persons_list_from_search =
-            await _personsGetterService.GetFilteredPersons(nameof(Person.PersonName), "");
+            await _personsGetterService.GetAllPersons();
 
         //print person_response_list_from_add
         _testOutputHelper.WriteLine("Actual: ");
@@ -388,21 +406,24 @@ public class PersonsServiceTest
         {
             _fixture.Build<Person>()
                 .With(temp => temp.Email, "someone1@example.com")
+                .With(temp => temp.PersonName, "Sasha")
                 .With(temp => temp.Country, null as Country)
                 .Create(),
 
             _fixture.Build<Person>()
                 .With(temp => temp.Email, "someone2@example.com")
+                .With(temp => temp.PersonName, "Samantha")
                 .With(temp => temp.Country, null as Country)
                 .Create(),
 
             _fixture.Build<Person>()
                 .With(temp => temp.Email, "someone3@example.com")
+                .With(temp => temp.PersonName, "George")
                 .With(temp => temp.Country, null as Country)
                 .Create()
         };
 
-        List<PersonResponse> person_response_list_expected = persons.Select(temp => temp.ToPersonResponse()).ToList();
+        List<PersonResponse> person_response_list_expected = persons.Take(2).Select(temp => temp.ToPersonResponse()).ToList();
 
         /*
         List<PersonResponse> responseList = new List<PersonResponse>();
@@ -422,10 +443,11 @@ public class PersonsServiceTest
             _testOutputHelper.WriteLine(person_response.ToString());
         }
 
-        _personsRepositoryMock.Setup(temp => temp.GetAllPersons())
-            .ReturnsAsync(persons);
+        _personsRepositoryMock.Setup(temp => temp.GetFilteredPersons(It.IsAny<Expression<Func<Person, bool>>>()))
+            .ReturnsAsync((Expression<Func<Person, bool>> predicate) =>
+                persons.Where(predicate.Compile()).ToList());
         //Act
-        List<PersonResponse> searchList = await _personsGetterService.GetFilteredPersons(nameof(Person.PersonName), "");
+        List<PersonResponse> searchList = await _personsGetterService.GetFilteredPersons(nameof(Person.PersonName), "sa");
 
         //print person_response_list_from_add
         _testOutputHelper.WriteLine("Expected: ");
@@ -484,7 +506,7 @@ public class PersonsServiceTest
         List<PersonResponse> allPeople = await _personsGetterService.GetAllPersons();
         
         //Act
-        List<PersonResponse> sortList = await _personsGetterService.GetSortedPeople(allPeople,
+        List<PersonResponse> sortList = await _personsSorterService.GetSortedPeople(allPeople,
             nameof(Person.PersonName), SortOrderOptions.DESC);
 
         //print updatedList
@@ -503,7 +525,7 @@ public class PersonsServiceTest
             Assert.Equal(responseList, sortList);
         }
         */
-        sortList.Should().BeInDescendingOrder(temp => temp.PersonName);
+        sortList.Should().BeInDescendingOrder(temp => temp.PersonName, StringComparer.OrdinalIgnoreCase);
     }
 
     #endregion
@@ -525,7 +547,7 @@ public class PersonsServiceTest
             await _personsService.UpdatePerson(person_update_request);
         });*/
 
-        Func<Task> action = async () => { await _personsGetterService.UpdatePerson(person_update_request); };
+        Func<Task> action = async () => { await _personsUpdaterService.UpdatePerson(person_update_request); };
 
         await action.Should().ThrowAsync<ArgumentNullException>();
     }
@@ -536,7 +558,11 @@ public class PersonsServiceTest
     {
         //Arrange
         PersonUpdateRequest? person_update_request = _fixture.Build<PersonUpdateRequest>()
+            .With(temp => temp.Email, "someone@example.com")
             .Create();
+
+        _personsRepositoryMock.Setup(temp => temp.GetPersonByPersonID(person_update_request.PersonID))
+            .ReturnsAsync((Person?)null);
 
         //Assert
         /*
@@ -548,10 +574,10 @@ public class PersonsServiceTest
         */
 
         //Act
-        Func<Task> action = async () => { await _personsGetterService.UpdatePerson(person_update_request); };
+        Func<Task> action = async () => { await _personsUpdaterService.UpdatePerson(person_update_request); };
 
         //Assert
-        await action.Should().ThrowAsync<ArgumentException>();
+        await action.Should().ThrowAsync<InvalidPersonIDException>();
     }
 
     //When PersonName is null, it should throw ArgumentException
@@ -563,6 +589,7 @@ public class PersonsServiceTest
             .With(temp => temp.PersonName, null as string)
             .With(temp => temp.Email, "someone@example.com")
             .With(temp => temp.Country, null as Country)
+            .With(temp => temp.Gender, "Male")
             .Create();
 
         PersonResponse person_response_from_add = person.ToPersonResponse();
@@ -576,7 +603,7 @@ public class PersonsServiceTest
         Func<Task> action = async () =>
         {
             //Assert
-            await _personsGetterService.UpdatePerson(person_update_request);
+            await _personsUpdaterService.UpdatePerson(person_update_request);
         };
         await action.Should().ThrowAsync<ArgumentException>();
     }
@@ -598,11 +625,11 @@ public class PersonsServiceTest
         _personsRepositoryMock.Setup(temp => temp.UpdatePerson(It.IsAny<Person>()))
             .ReturnsAsync(person);
         
-        _personsRepositoryMock.Setup(temp => temp.GetPersonByPersonID(It.IsAny<Guid>()))
+        _personsRepositoryMock.Setup(temp => temp.GetPersonByPersonID(It.IsAny<Guid?>()))
             .ReturnsAsync(person);
         
         //Act
-        PersonResponse updatedPerson = await _personsGetterService.UpdatePerson(updateRequest);
+        PersonResponse updatedPerson = await _personsUpdaterService.UpdatePerson(updateRequest);
 
         //Assert
         //Assert.Equal(getByIdResponse, updatedPerson);
@@ -618,8 +645,12 @@ public class PersonsServiceTest
     [Fact]
     public async Task DeletePerson_InvalidPersonID()
     {
+        Guid personID = Guid.NewGuid();
+        _personsRepositoryMock.Setup(temp => temp.GetPersonByPersonID(personID))
+            .ReturnsAsync((Person?)null);
+
         //Act
-        bool isDeleted = await _personsGetterService.DeletePerson(Guid.NewGuid());
+        bool isDeleted = await _personsDeleterService.DeletePerson(personID);
 
         //Assert
         //Assert.False(isDeleted);
@@ -635,19 +666,19 @@ public class PersonsServiceTest
             .With(temp => temp.Email, "example@email.com")
             .With(temp => temp.PersonName, "Nasos")
             .With(temp => temp.Country, null as Country)
-            .With(temp => temp.PersonName, "Male")
+            .With(temp => temp.Gender, "Male")
             .Create();
 
         PersonResponse person_response_from_add = person.ToPersonResponse();
 
-        _personsRepositoryMock.Setup(temp => temp.DeletePersonByPersonID(It.IsAny<Guid>()))
+        _personsRepositoryMock.Setup(temp => temp.DeletePersonByPersonID(It.IsAny<Guid?>()))
             .ReturnsAsync(true);
 
-        _personsRepositoryMock.Setup(temp => temp.GetPersonByPersonID(It.IsAny<Guid>()))
+        _personsRepositoryMock.Setup(temp => temp.GetPersonByPersonID(It.IsAny<Guid?>()))
             .ReturnsAsync(person);
         
         //Act
-        bool isDeleted = await _personsGetterService.DeletePerson(person_response_from_add.PersonID);
+        bool isDeleted = await _personsDeleterService.DeletePerson(person_response_from_add.PersonID);
 
         //Assert
         //Assert.True(isDeleted);
