@@ -17,16 +17,16 @@ using Services.Helpers;
 
 namespace Services;
 
-public class PersonsService : IPersonsService
+public class PersonsGetterService : IPersonsGetterService
 {
     //Private field
     private readonly IPersonsRepository _personsRepository;
     //private readonly ICountriesService _countriesService;
-    private readonly ILogger<PersonsService> _logger;
+    private readonly ILogger<PersonsGetterService> _logger;
     private readonly IDiagnosticContext _diagnosticContext;
 
     //constructor
-    public PersonsService(IPersonsRepository personsRepository, ILogger<PersonsService> logger, IDiagnosticContext diagnosticContext)
+    public PersonsGetterService(IPersonsRepository personsRepository, ILogger<PersonsGetterService> logger, IDiagnosticContext diagnosticContext)
     {
         _personsRepository = personsRepository;
         _logger = logger;
