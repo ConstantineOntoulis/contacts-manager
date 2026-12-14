@@ -24,14 +24,25 @@ public class HomeController : Controller
 {
     //private fields
     private readonly IPersonsGetterService _personsGetterService;
+    private readonly IPersonsAdderService _personsAdderService;
+    private readonly IPersonsSorterService _personsSorterService;
+    private readonly IPersonsUpdaterService _personsUpdaterService;
+    private readonly IPersonsDeleterService _personsDeleterService;
     private readonly ICountriesService _countriesService;
     private readonly ILogger<HomeController> _logger;
 
     //constructor
-    public HomeController(IPersonsGetterService personsGetterService, ICountriesService countriesService,
+    public HomeController(
+        IPersonsGetterService personsGetterService, IPersonsAdderService personsAdderService, 
+        IPersonsSorterService personsSorterService, IPersonsUpdaterService personsUpdaterService,
+        IPersonsDeleterService personsDeleterService, ICountriesService countriesService,
         ILogger<HomeController> logger)
     {
         _personsGetterService = personsGetterService;
+        _personsAdderService = personsAdderService;
+        _personsSorterService = personsSorterService;
+        _personsUpdaterService = personsUpdaterService;
+        _personsDeleterService = personsDeleterService;
         _countriesService = countriesService;
         _logger = logger;
     }
@@ -71,7 +82,7 @@ public class HomeController : Controller
         ViewBag.CurrentSearchString = searchString;
 
         //Sort
-        List<PersonResponse> sortedPeople = await _personsGetterService.GetSortedPeople(persons, sortBy, sortOrder);
+        List<PersonResponse> sortedPeople = await _personsSorterService.GetSortedPeople(persons, sortBy, sortOrder);
         ViewBag.CurrentSortBy = sortBy;
         ViewBag.CurrentSortOrder = sortOrder.ToString();
 
@@ -130,7 +141,7 @@ public class HomeController : Controller
         } */
 
         //call the service method
-        await _personsGetterService.AddPerson(personRequest);
+        await _personsAdderService.AddPerson(personRequest);
 
         //navigate to Index() action method (it makes another get request to "persons/index"
         return RedirectToAction("Index", "Home");
@@ -185,7 +196,7 @@ public class HomeController : Controller
             return RedirectToAction("Index");
         }
 
-        await _personsGetterService.UpdatePerson(personRequest);
+        await _personsUpdaterService.UpdatePerson(personRequest);
 
         return RedirectToAction("Index");
     }
@@ -215,7 +226,7 @@ public class HomeController : Controller
             return RedirectToAction("Index");
         }
 
-        await _personsGetterService.DeletePerson(personUpdateRequest.PersonID);
+        await _personsDeleterService.DeletePerson(personUpdateRequest.PersonID);
 
         return RedirectToAction("Index");
     }
