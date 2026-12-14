@@ -40,6 +40,25 @@ public class CountriesServiceTest
 
         //dbContextMock.CreateDbSetMock(temp => temp.Countries, countriesInitialData);
         
+        //Simulate repository persistence for the lifetime of each test.
+        var countries = new List<Country>();
+
+        _countriesRepositoryMock.Setup(temp => temp.AddCountry(It.IsAny<Country>()))
+            .ReturnsAsync((Country country) =>
+            {
+                countries.Add(country);
+                return country;
+            });
+
+        _countriesRepositoryMock.Setup(temp => temp.GetAllCountries())
+            .ReturnsAsync(() => countries.ToList());
+
+        _countriesRepositoryMock.Setup(temp => temp.GetCountryByCountryID(It.IsAny<Guid?>()))
+            .ReturnsAsync((Guid? countryID) => countries.FirstOrDefault(temp => temp.CountryID == countryID));
+
+        _countriesRepositoryMock.Setup(temp => temp.GetCountryByCountryName(It.IsAny<string>()))
+            .ReturnsAsync((string countryName) => countries.FirstOrDefault(temp => temp.CountryName == countryName));
+
         _countriesService = new CountriesService(_countriesRepository);
         _testOutputHelper = testOutputHelper;
     }
