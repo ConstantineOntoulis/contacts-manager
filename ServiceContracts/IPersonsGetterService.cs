@@ -6,7 +6,7 @@ namespace ServiceContracts;
 /// <summary>
 /// Represents business logic for manipulating Person Entity
 /// </summary>
-public interface IPersonsService
+public interface IPersonsGetterService
 {
     /// <summary>
     /// Returns all people
