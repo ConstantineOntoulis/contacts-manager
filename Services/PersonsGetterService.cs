@@ -33,7 +33,7 @@ public class PersonsGetterService : IPersonsGetterService
         _diagnosticContext = diagnosticContext;
     }
 
-    public async Task<List<PersonResponse>> GetAllPersons()
+    public virtual async Task<List<PersonResponse>> GetAllPersons()
     {
         _logger.LogInformation("GetAllPersons of PersonsService");
         
@@ -50,7 +50,7 @@ public class PersonsGetterService : IPersonsGetterService
         //Need to do the same or UPDATE and DELETE Person!!
     }
 
-    public async Task<PersonResponse?> GetPersonByPersonID(Guid? personID)
+    public virtual async Task<PersonResponse?> GetPersonByPersonID(Guid? personID)
     {
         if (personID == null)
             return null;
@@ -63,7 +63,7 @@ public class PersonsGetterService : IPersonsGetterService
         return person.ToPersonResponse();
     }
 
-    public async Task<List<PersonResponse>> GetFilteredPersons(
+    public virtual async Task<List<PersonResponse>> GetFilteredPersons(
         string searchBy, string? searchString)
     {
         _logger.LogInformation("GetFilteredPersons of PersonsService");
@@ -162,7 +162,7 @@ public class PersonsGetterService : IPersonsGetterService
             .ToList();
     }
 
-    public async Task<MemoryStream> GetPersonsCSV()
+    public virtual async Task<MemoryStream> GetPersonsCSV()
     {
         MemoryStream memoryStream = new MemoryStream();
         StreamWriter streamWriter = new StreamWriter(memoryStream);
@@ -217,7 +217,7 @@ public class PersonsGetterService : IPersonsGetterService
         return memoryStream;
     }
 
-    public async Task<MemoryStream> GetPersonsExcel()
+    public virtual async Task<MemoryStream> GetPersonsExcel()
     {
         MemoryStream memoryStream = new MemoryStream();
         using (ExcelPackage excelPackage = new ExcelPackage())
